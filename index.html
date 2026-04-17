@@ -11,6 +11,9 @@
         table { width: 100%; border-collapse: collapse; margin-top: 20px; }
         th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
         th { background-color: #f1f1f1; }
+        /* Style for the Map */
+        #map-box { margin-top: 20px; text-align: center; display: none; }
+        #map-image { width: 100%; max-height: 400px; border-radius: 10px; border: 1px solid #ddd; object-fit: cover; }
     </style>
 </head>
 <body>
@@ -23,6 +26,10 @@
             <input type="text" id="end" placeholder="Destination" required>
             <button type="submit">Get Route</button>
         </form>
+
+        <div id="map-box">
+            <img id="map-image" src="" alt="Route Map">
+        </div>
 
         <table id="resultTable" style="display:none;">
             <thead>
@@ -42,17 +49,19 @@
             e.preventDefault();
             const start = document.getElementById('start').value;
             const end = document.getElementById('end').value;
-            
-            // Your API Key is already here!
             const apiKey = 'sCZaY5reuKVdEePlLULQCInVNZ8qbLuT'; 
 
+            // 1. Get the Route Data for the Table
             fetch(`https://www.mapquestapi.com/directions/v2/route?key=${apiKey}&from=${start}&to=${end}`)
                 .then(response => response.json())
                 .then(data => {
                     if(data.route && data.route.distance !== undefined) {
                         const table = document.getElementById('resultTable');
                         const body = document.getElementById('tableBody');
+                        const mapBox = document.getElementById('map-box');
+                        const mapImg = document.getElementById('map-image');
                         
+                        // Show the table and add data
                         table.style.display = 'table';
                         const newRow = `
                             <tr>
@@ -63,6 +72,12 @@
                             </tr>
                         `;
                         body.innerHTML += newRow;
+
+                        // 2. Show the Map! (Using the Static Map API)
+                        const mapUrl = `https://www.mapquestapi.com/staticmap/v5/map?key=${apiKey}&start=${start}&end=${end}&size=800,400@2x&margin=50`;
+                        mapImg.src = mapUrl;
+                        mapBox.style.display = 'block';
+
                     } else {
                         alert("Could not find route. Please check location names.");
                     }
