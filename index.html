@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MapQuest API Activity</title>
+    <style>
+        body { font-family: sans-serif; margin: 40px; background-color: #f8f9fa; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input { padding: 10px; width: 250px; border: 1px solid #ccc; border-radius: 5px; margin-right: 10px; }
+        button { padding: 10px 20px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #dee2e6; padding: 12px; text-align: left; }
+        th { background-color: #f1f1f1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>MapQuest Trip Planner</h2>
+        <p>Enter locations to calculate distance and time:</p>
+        
+        <form id="routeForm">
+            <input type="text" id="start" placeholder="Starting Point" required>
+            <input type="text" id="end" placeholder="Destination" required>
+            <button type="submit">Get Route</button>
+        </form>
+
+        <table id="resultTable" style="display:none;">
+            <thead>
+                <tr>
+                    <th>From</th>
+                    <th>To</th>
+                    <th>Distance</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <script>
+        document.getElementById('routeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const start = document.getElementById('start').value;
+            const end = document.getElementById('end').value;
+            
+            // Your API Key is already here!
+            const apiKey = 'sCZaY5reuKVdEePlLULQCInVNZ8qbLuT'; 
+
+            fetch(`https://www.mapquestapi.com/directions/v2/route?key=${apiKey}&from=${start}&to=${end}`)
+                .then(response => response.json())
+                .then(data => {
+                    if(data.route && data.route.distance !== undefined) {
+                        const table = document.getElementById('resultTable');
+                        const body = document.getElementById('tableBody');
+                        
+                        table.style.display = 'table';
+                        const newRow = `
+                            <tr>
+                                <td>${start}</td>
+                                <td>${end}</td>
+                                <td>${data.route.distance.toFixed(2)} miles</td>
+                                <td>${data.route.formattedTime}</td>
+                            </tr>
+                        `;
+                        body.innerHTML += newRow;
+                    } else {
+                        alert("Could not find route. Please check location names.");
+                    }
+                })
+                .catch(err => alert('Error connecting to MapQuest.'));
+        });
+    </script>
+</body>
+</html>
